@@ -3,121 +3,223 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Simulasi SKD CPNS</title>
+<title>Latihan CPNS: SKD + TOEFL</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: tegas, fokus, kayak ruang ujian CAT BKN
-   IDEA: layar CAT — bar biru di atas, timer, panel nomor soal
-   PICTURE: soal itu sendiri + grid nomor berwarna (dijawab/ragu/kosong)
-   COLOUR and TYPE: putih, biru CAT #1347a8, hijau terjawab, kuning ragu; Figtree
-   LAYOUT: satu kolom di HP, soal + panel nomor di layar lebar */
-:root{color-scheme:light dark;--bg:light-dark(#f4f6fa,#0e1116);--card:light-dark(#fff,#171b23);--ink:light-dark(#121722,#e8ecf3);--mut:light-dark(#5b6475,#9aa3b5);--line:light-dark(#dfe4ee,#2a303c);--blue:#1347a8;--blue2:light-dark(#e7eefb,#18264a);--ok:#12a05c;--okbg:light-dark(#e3f6ec,#123222);--warn:#e8a800;--warnbg:light-dark(#fff5d6,#3a2f0c);--bad:#d33a2c;--badbg:light-dark(#fde8e6,#3a1714)}
+/* Shell: dua aplikasi latihan (SKD CPNS, TOEFL ITP) dalam satu halaman, dipisah tab. Gaya tiap aplikasi dipertahankan & di-scope. */
+:root{color-scheme:light dark}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
-button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible{outline:3px solid #5b8cff;outline-offset:2px}
-.hide{display:none!important}
-.top{background:var(--blue);color:#fff;padding:22px max(5vw,16px) 26px}
-.top h1{margin:0;font-size:clamp(30px,6vw,46px);line-height:1.05;font-weight:800;text-wrap:balance}
-.top p{margin:8px 0 0;opacity:.88;max-width:60ch}
-.wrap{max-width:1100px;margin:0 auto;padding:20px max(4vw,14px) 60px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
-.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:16px 0}
-.mode{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px;min-height:44px}
-.mode b{display:block;font-size:18px}.mode span{color:var(--mut);font-size:14px}
-.mode.on{border-color:var(--blue);background:var(--blue2)}
-.big{display:block;width:100%;background:var(--blue);color:#fff;border:0;border-radius:12px;padding:15px;font-weight:800;font-size:18px}
-.sub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
-.sub div{background:var(--blue2);border-radius:12px;padding:12px}
-.sub b{display:block;font-size:22px}.sub small{color:var(--mut)}
-h2{font-size:22px;margin:26px 0 10px}
-ul.rules{padding-left:20px;margin:6px 0}ul.rules li{margin:4px 0}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-th:first-child,td:first-child{text-align:left}
-.scroll{overflow-x:auto}
-.note{color:var(--mut);font-size:13px;margin-top:10px}
-/* exam */
-.bar{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;display:flex;align-items:center;gap:10px;padding:10px max(3vw,12px);flex-wrap:wrap}
-.bar .ttl{font-weight:800;flex:1 1 auto}
-.timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:20px;background:rgba(255,255,255,.15);border-radius:8px;padding:4px 10px}
-.timer.low{background:var(--bad)}
-.bbtn{background:#fff;color:var(--blue);border:0;border-radius:8px;padding:9px 12px;font-weight:700;min-height:40px}
-.bbtn.ghost{background:rgba(255,255,255,.15);color:#fff}
-.exam{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:1180px;margin:0 auto;padding:16px max(3vw,12px) 40px}
-@media(min-width:900px){.exam{grid-template-columns:minmax(0,1fr) 330px}#navWrap{display:block!important;position:sticky;top:76px;align-self:start}#navTgl{display:none}}
-.meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;font-size:14px;color:var(--mut)}
-.tag{font-weight:800;font-size:13px;padding:3px 9px;border-radius:999px;color:#fff}
-.t-TWK{background:#c0392b}.t-TIU{background:#1347a8}.t-TKP{background:#12825a}
-.qt{font-size:17px;margin-bottom:14px}
-.seq{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
-.fg{width:64px;height:64px;flex:none}
-.qbox{width:64px;height:64px;border:2px dashed var(--mut);border-radius:6px;display:grid;place-items:center;font-weight:800;font-size:24px;color:var(--mut)}
-.fb{fill:var(--card);stroke:var(--line);stroke-width:1.5}.fs{fill:var(--ink)}.fo{fill:none;stroke:var(--ink);stroke-width:2.5}.fl{stroke:var(--line);stroke-width:1}
-.opts{display:grid;gap:9px}
-.op{display:flex;gap:12px;align-items:center;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:11px 13px;min-height:48px}
-.op>b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--blue2);font-size:15px}
-.op.on{border-color:var(--blue);background:var(--blue2)}.op.on>b{background:var(--blue);color:#fff}
-.ctrl{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
-.ctrl button{flex:1 1 120px;min-height:46px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-weight:700}
-.ctrl .rg.on{background:var(--warnbg);border-color:var(--warn)}
-.ctrl .nx{background:var(--blue);color:#fff;border-color:var(--blue)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px;max-height:60vh;overflow:auto;padding:2px}
-.grid button{height:40px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600}
-.grid .a{background:var(--ok);color:#fff;border-color:var(--ok)}
-.grid .f{background:var(--warn);color:#111;border-color:var(--warn)}
-.grid .c{outline:3px solid var(--blue);outline-offset:1px}
-.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:10px 0}
-.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.secjump{display:flex;gap:6px;margin-bottom:10px}.secjump button{flex:1;border:1px solid var(--line);background:var(--blue2);border-radius:8px;padding:6px;font-weight:700;font-size:13px}
-.tabs{display:flex;gap:6px;max-width:1100px;margin:0 auto;padding:14px max(4vw,14px) 0}
-.tabs button{flex:1;min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:800}
-.tabs button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
-.tk{margin:10px 0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.tk summary{cursor:pointer;padding:14px 16px;font-weight:800;font-size:17px;list-style:none;display:flex;gap:10px;align-items:center;min-height:48px}
-.tk summary::-webkit-details-marker{display:none}
-.tk summary::after{content:'+';margin-left:auto;font-size:22px;color:var(--mut)}
-.tk[open] summary::after{content:'–'}
-.tk .bd{padding:0 16px 16px}
-.tk h4{margin:14px 0 6px;font-size:15px}
-.tk ul{margin:4px 0;padding-left:20px}.tk li{margin:3px 0}
-.fx{background:var(--blue2);border-radius:10px;padding:10px 12px;margin:8px 0;font-variant-numeric:tabular-nums;overflow-x:auto}
-.fx b{white-space:nowrap}
-.ex2{border-left:3px solid var(--ok);padding:6px 10px;margin:8px 0;font-size:15px;background:var(--okbg);border-radius:0 8px 8px 0}
-.tbl{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}.tbl td,.tbl th{padding:6px;border-bottom:1px solid var(--line);text-align:left;white-space:normal}
-.tbl td:last-child{text-align:right;white-space:nowrap}
-/* modal */
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;z-index:20;padding:16px}
-.modal .card{max-width:420px;width:100%}
-.modal .row{display:flex;gap:10px;margin-top:14px}.modal .row button{flex:1;min-height:46px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-weight:700}
-.modal .row .yes{background:var(--blue);color:#fff;border-color:var(--blue)}
-/* result */
-.score{font-size:clamp(48px,12vw,84px);font-weight:800;line-height:1}
-.status{display:inline-block;font-weight:800;padding:6px 14px;border-radius:999px;margin-top:8px}
-.st-ok{background:var(--okbg);color:var(--ok)}.st-no{background:var(--badbg);color:var(--bad)}
-.meter{margin:16px 0}
-.meter .lb{display:flex;justify-content:space-between;font-weight:700;gap:8px}
-.meter .lb span:last-child{white-space:nowrap}
-.track{position:relative;height:14px;background:var(--blue2);border-radius:7px;margin-top:6px;overflow:visible}
-.fill{height:100%;border-radius:7px}
-.pg{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink)}
-.meter small{color:var(--mut)}
-.filt{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-.filt button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-weight:600;min-height:40px}
-.filt button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
-.rv{border-top:1px solid var(--line);padding:16px 0}
-.rv .o{padding:7px 10px;border-radius:8px;margin:4px 0;display:flex;gap:10px;align-items:center}
-.rv .o .pt{margin-left:auto;font-weight:800;font-size:13px;white-space:nowrap}
-.rv .good{background:var(--okbg)}.rv .wrong{background:var(--badbg)}
-.rv .ex{background:var(--blue2);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:15px}
-.rv .fg{width:48px;height:48px}
-@media(max-width:600px){.sub b{font-size:18px}.bar .ttl{font-size:14px}.timer{font-size:17px}}
-@media(prefers-reduced-motion:no-preference){.op,.grid button{transition:background .15s,border-color .15s}}
+body{margin:0;overflow-x:clip;background:light-dark(#f4f6fa,#0e1116)}
+.apptabs{display:flex;gap:6px;padding:8px max(3vw,10px);background:light-dark(#1d2024,#05070a);font:600 15px/1.2 Figtree,system-ui,sans-serif}
+.apptabs button{flex:1;max-width:260px;min-height:44px;border-radius:10px;border:1.5px solid #3a3f47;background:transparent;color:#cfd4db;font:inherit;cursor:pointer}
+.apptabs button.on{background:#fff;color:#1d2024;border-color:#fff}
+.apptabs button:focus-visible{outline:3px solid #f5c400;outline-offset:2px}
+#skdApp{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;min-height:100vh}
+#toeflApp{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;min-height:100vh}
+#skdApp{--bg:light-dark(#f4f6fa,#0e1116);--card:light-dark(#fff,#171b23);--ink:light-dark(#121722,#e8ecf3);--mut:light-dark(#5b6475,#9aa3b5);--line:light-dark(#dfe4ee,#2a303c);--blue:#1347a8;--blue2:light-dark(#e7eefb,#18264a);--ok:#12a05c;--okbg:light-dark(#e3f6ec,#123222);--warn:#e8a800;--warnbg:light-dark(#fff5d6,#3a2f0c);--bad:#d33a2c;--badbg:light-dark(#fde8e6,#3a1714)}
+*{box-sizing:border-box;min-width:0}
+#skdApp{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+#skdApp button{font:inherit;color:inherit;cursor:pointer}
+#skdApp button:focus-visible{outline:3px solid #5b8cff;outline-offset:2px}
+#skdApp .hide{display:none!important}
+#skdApp .top{background:var(--blue);color:#fff;padding:22px max(5vw,16px) 26px}
+#skdApp .top h1{margin:0;font-size:clamp(30px,6vw,46px);line-height:1.05;font-weight:800;text-wrap:balance}
+#skdApp .top p{margin:8px 0 0;opacity:.88;max-width:60ch}
+#skdApp .wrap{max-width:1100px;margin:0 auto;padding:20px max(4vw,14px) 60px}
+#skdApp .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+#skdApp .modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:16px 0}
+#skdApp .mode{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px;min-height:44px}
+#skdApp .mode b{display:block;font-size:18px}
+#skdApp .mode span{color:var(--mut);font-size:14px}
+#skdApp .mode.on{border-color:var(--blue);background:var(--blue2)}
+#skdApp .big{display:block;width:100%;background:var(--blue);color:#fff;border:0;border-radius:12px;padding:15px;font-weight:800;font-size:18px}
+#skdApp .sub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+#skdApp .sub div{background:var(--blue2);border-radius:12px;padding:12px}
+#skdApp .sub b{display:block;font-size:22px}
+#skdApp .sub small{color:var(--mut)}
+#skdApp h2{font-size:22px;margin:26px 0 10px}
+#skdApp ul.rules{padding-left:20px;margin:6px 0}
+#skdApp ul.rules li{margin:4px 0}
+#skdApp table{width:100%;border-collapse:collapse;font-size:14px}
+#skdApp th,#skdApp td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+#skdApp th:first-child,#skdApp td:first-child{text-align:left}
+#skdApp .scroll{overflow-x:auto}
+#skdApp .note{color:var(--mut);font-size:13px;margin-top:10px}
+#skdApp .bar{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;display:flex;align-items:center;gap:10px;padding:10px max(3vw,12px);flex-wrap:wrap}
+#skdApp .bar .ttl{font-weight:800;flex:1 1 auto}
+#skdApp .timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:20px;background:rgba(255,255,255,.15);border-radius:8px;padding:4px 10px}
+#skdApp .timer.low{background:var(--bad)}
+#skdApp .bbtn{background:#fff;color:var(--blue);border:0;border-radius:8px;padding:9px 12px;font-weight:700;min-height:40px}
+#skdApp .bbtn.ghost{background:rgba(255,255,255,.15);color:#fff}
+#skdApp .exam{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:1180px;margin:0 auto;padding:16px max(3vw,12px) 40px}
+@media(min-width:900px){#skdApp .exam{grid-template-columns:minmax(0,1fr) 330px}
+#skdApp #navWrap{display:block!important;position:sticky;top:76px;align-self:start}
+#skdApp #navTgl{display:none}}
+#skdApp .meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;font-size:14px;color:var(--mut)}
+#skdApp .tag{font-weight:800;font-size:13px;padding:3px 9px;border-radius:999px;color:#fff}
+#skdApp .t-TWK{background:#c0392b}
+#skdApp .t-TIU{background:#1347a8}
+#skdApp .t-TKP{background:#12825a}
+#skdApp .qt{font-size:17px;margin-bottom:14px}
+#skdApp .seq{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+#skdApp .fg{width:64px;height:64px;flex:none}
+#skdApp .qbox{width:64px;height:64px;border:2px dashed var(--mut);border-radius:6px;display:grid;place-items:center;font-weight:800;font-size:24px;color:var(--mut)}
+#skdApp .fb{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+#skdApp .fs{fill:var(--ink)}
+#skdApp .fo{fill:none;stroke:var(--ink);stroke-width:2.5}
+#skdApp .fl{stroke:var(--line);stroke-width:1}
+#skdApp .opts{display:grid;gap:9px}
+#skdApp .op{display:flex;gap:12px;align-items:center;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:11px 13px;min-height:48px}
+#skdApp .op>b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--blue2);font-size:15px}
+#skdApp .op.on{border-color:var(--blue);background:var(--blue2)}
+#skdApp .op.on>b{background:var(--blue);color:#fff}
+#skdApp .ctrl{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+#skdApp .ctrl button{flex:1 1 120px;min-height:46px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-weight:700}
+#skdApp .ctrl .rg.on{background:var(--warnbg);border-color:var(--warn)}
+#skdApp .ctrl .nx{background:var(--blue);color:#fff;border-color:var(--blue)}
+#skdApp .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px;max-height:60vh;overflow:auto;padding:2px}
+#skdApp .grid button{height:40px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600}
+#skdApp .grid .a{background:var(--ok);color:#fff;border-color:var(--ok)}
+#skdApp .grid .f{background:var(--warn);color:#111;border-color:var(--warn)}
+#skdApp .grid .c{outline:3px solid var(--blue);outline-offset:1px}
+#skdApp .leg{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:10px 0}
+#skdApp .leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+#skdApp .secjump{display:flex;gap:6px;margin-bottom:10px}
+#skdApp .secjump button{flex:1;border:1px solid var(--line);background:var(--blue2);border-radius:8px;padding:6px;font-weight:700;font-size:13px}
+#skdApp .tabs{display:flex;gap:6px;max-width:1100px;margin:0 auto;padding:14px max(4vw,14px) 0}
+#skdApp .tabs button{flex:1;min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:800}
+#skdApp .tabs button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+#skdApp .tk{margin:10px 0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#skdApp .tk summary{cursor:pointer;padding:14px 16px;font-weight:800;font-size:17px;list-style:none;display:flex;gap:10px;align-items:center;min-height:48px}
+#skdApp .tk summary::-webkit-details-marker{display:none}
+#skdApp .tk summary::after{content:'+';margin-left:auto;font-size:22px;color:var(--mut)}
+#skdApp .tk[open] summary::after{content:'–'}
+#skdApp .tk .bd{padding:0 16px 16px}
+#skdApp .tk h4{margin:14px 0 6px;font-size:15px}
+#skdApp .tk ul{margin:4px 0;padding-left:20px}
+#skdApp .tk li{margin:3px 0}
+#skdApp .fx{background:var(--blue2);border-radius:10px;padding:10px 12px;margin:8px 0;font-variant-numeric:tabular-nums;overflow-x:auto}
+#skdApp .fx b{white-space:nowrap}
+#skdApp .ex2{border-left:3px solid var(--ok);padding:6px 10px;margin:8px 0;font-size:15px;background:var(--okbg);border-radius:0 8px 8px 0}
+#skdApp .tbl{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}
+#skdApp .tbl td,#skdApp .tbl th{padding:6px;border-bottom:1px solid var(--line);text-align:left;white-space:normal}
+#skdApp .tbl td:last-child{text-align:right;white-space:nowrap}
+#skdApp .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;z-index:20;padding:16px}
+#skdApp .modal .card{max-width:420px;width:100%}
+#skdApp .modal .row{display:flex;gap:10px;margin-top:14px}
+#skdApp .modal .row button{flex:1;min-height:46px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-weight:700}
+#skdApp .modal .row .yes{background:var(--blue);color:#fff;border-color:var(--blue)}
+#skdApp .score{font-size:clamp(48px,12vw,84px);font-weight:800;line-height:1}
+#skdApp .status{display:inline-block;font-weight:800;padding:6px 14px;border-radius:999px;margin-top:8px}
+#skdApp .st-ok{background:var(--okbg);color:var(--ok)}
+#skdApp .st-no{background:var(--badbg);color:var(--bad)}
+#skdApp .meter{margin:16px 0}
+#skdApp .meter .lb{display:flex;justify-content:space-between;font-weight:700;gap:8px}
+#skdApp .meter .lb span:last-child{white-space:nowrap}
+#skdApp .track{position:relative;height:14px;background:var(--blue2);border-radius:7px;margin-top:6px;overflow:visible}
+#skdApp .fill{height:100%;border-radius:7px}
+#skdApp .pg{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink)}
+#skdApp .meter small{color:var(--mut)}
+#skdApp .filt{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+#skdApp .filt button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-weight:600;min-height:40px}
+#skdApp .filt button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+#skdApp .rv{border-top:1px solid var(--line);padding:16px 0}
+#skdApp .rv .o{padding:7px 10px;border-radius:8px;margin:4px 0;display:flex;gap:10px;align-items:center}
+#skdApp .rv .o .pt{margin-left:auto;font-weight:800;font-size:13px;white-space:nowrap}
+#skdApp .rv .good{background:var(--okbg)}
+#skdApp .rv .wrong{background:var(--badbg)}
+#skdApp .rv .ex{background:var(--blue2);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:15px}
+#skdApp .rv .fg{width:48px;height:48px}
+@media(max-width:600px){#skdApp .sub b{font-size:18px}
+#skdApp .bar .ttl{font-size:14px}
+#skdApp .timer{font-size:17px}}
+@media(prefers-reduced-motion:no-preference){#skdApp .op,#skdApp .grid button{transition:background .15s,border-color .15s}}
+#toeflApp{--bg:light-dark(#fff,#121417);--ink:light-dark(#1d2024,#eceef1);--mut:light-dark(#5d636b,#9aa1aa);--line:light-dark(#dfe2e6,#2c3138);--card:light-dark(#f6f7f8,#1a1d21);--y:#f5c400;--yi:#1d2024;--ok:light-dark(#1d7a46,#4cc483);--bad:light-dark(#c2361f,#ff7a63)}
+*{box-sizing:border-box;min-width:0}
+#toeflApp{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+#toeflApp h1,#toeflApp h2,#toeflApp h3{font-family:Archivo,Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+#toeflApp .top{background:var(--y);color:var(--yi);padding:22px max(5vw,16px) 20px}
+#toeflApp .top .in{max-width:1180px;margin:auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+#toeflApp .top h1{font-size:clamp(30px,5vw,46px);font-weight:800}
+#toeflApp .top p{margin:6px 0 0;font-size:15px}
+#toeflApp .wrap{max-width:1180px;margin:auto;padding:24px max(5vw,16px) 56px}
+#toeflApp button{font:inherit;cursor:pointer;border-radius:10px;min-height:44px;padding:10px 16px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+#toeflApp button:focus-visible,#toeflApp select:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+#toeflApp .pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+#toeflApp .ghost{background:transparent}
+#toeflApp .modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+#toeflApp .mode{text-align:left;padding:18px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);display:grid;gap:6px}
+#toeflApp .mode:hover{border-color:var(--ink)}
+#toeflApp .mode b{font-family:Archivo;font-size:20px}
+#toeflApp .mode span{color:var(--mut);font-size:14px}
+#toeflApp .mode i{font-style:normal;font-size:13px;font-weight:600}
+#toeflApp .hist{margin-top:26px;color:var(--mut);font-size:14px}
+#toeflApp .hist ul{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+#toeflApp .hist li{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+#toeflApp .test{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
+#toeflApp .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+#toeflApp .timer{font:600 22px Archivo;font-variant-numeric:tabular-nums;white-space:nowrap}
+#toeflApp .timer.low{color:var(--bad)}
+#toeflApp .q{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,28px)}
+#toeflApp .qn{font-size:13px;color:var(--mut);font-weight:600}
+#toeflApp .stem{font-size:19px;margin:8px 0 18px}
+#toeflApp .stem u{text-decoration:none;border-bottom:2px solid var(--ink);padding:0 2px}
+#toeflApp .stem sub{font-size:12px;font-weight:700;margin-left:1px}
+#toeflApp .passage{max-height:46vh;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:16px;font-size:15.5px}
+#toeflApp .passage p{margin:0 0 10px}
+#toeflApp .opts{display:grid;gap:10px}
+#toeflApp .opt{display:flex;gap:12px;align-items:center;text-align:left;width:100%}
+#toeflApp .opt .b{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-weight:700;font-size:13px}
+#toeflApp .opt.sel{border-color:var(--ink)}
+#toeflApp .opt.sel .b{background:var(--y);color:var(--yi);border-color:var(--yi)}
+#toeflApp .opt.right{border-color:var(--ok)}
+#toeflApp .opt.right .b{background:var(--ok);border-color:var(--ok);color:#fff}
+#toeflApp .opt.wrong{border-color:var(--bad)}
+#toeflApp .opt.wrong .b{background:var(--bad);border-color:var(--bad);color:#fff}
+#toeflApp .nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:18px}
+#toeflApp .play{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+#toeflApp .note{font-size:13px;color:var(--mut)}
+#toeflApp .ljk{position:sticky;top:16px;border:1.5px solid var(--line);border-radius:16px;padding:14px}
+#toeflApp .ljk h3{font-size:15px;margin-bottom:10px}
+#toeflApp .rows{display:grid;gap:4px;max-height:60vh;overflow:auto}
+#toeflApp .row{display:flex;align-items:center;gap:6px;border-radius:8px;padding:2px 4px;cursor:pointer;background:none;border:0;min-height:30px}
+#toeflApp .row.cur{background:var(--card)}
+#toeflApp .row em{font-style:normal;width:24px;font-size:12px;color:var(--mut);text-align:right}
+#toeflApp .dot{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--mut);font-size:10px;display:grid;place-items:center;color:var(--mut)}
+#toeflApp .dot.f{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+#toeflApp .res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px}
+#toeflApp .big{font:800 clamp(56px,10vw,96px)/1 Archivo}
+#toeflApp .meter{display:grid;gap:10px;margin-top:14px}
+#toeflApp .m{font-size:14px}
+#toeflApp .m div{height:10px;background:var(--card);border-radius:6px;overflow:hidden;margin-top:4px}
+#toeflApp .m div i{display:block;height:100%;background:var(--ink)}
+#toeflApp .rev{display:grid;gap:12px}
+#toeflApp .rv{border:1.5px solid var(--line);border-radius:12px;padding:14px}
+#toeflApp .rv.ok{border-color:var(--ok)}
+#toeflApp .rv.no{border-color:var(--bad)}
+#toeflApp .rv p{margin:6px 0 0}
+#toeflApp .rv .ex{color:var(--mut);font-size:15px}
+#toeflApp .cheat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+#toeflApp .cheat div{background:var(--card);border-radius:14px;padding:16px}
+#toeflApp .cheat h3{font-size:18px;margin-bottom:6px}
+#toeflApp .cheat p{margin:4px 0;font-size:15px}
+#toeflApp .ok-t{color:var(--ok);font-weight:600}
+#toeflApp .no-t{color:var(--bad);font-weight:600}
+@media(max-width:800px){#toeflApp .test,#toeflApp .res{grid-template-columns:minmax(0,1fr)}
+#toeflApp .ljk{position:static;order:-1}
+#toeflApp .rows{display:flex;overflow-x:auto;max-height:none}
+#toeflApp .row{flex:none;flex-direction:column;gap:2px}
+#toeflApp .row .ds{display:none}
+#toeflApp .row em{text-align:center}}
+@media(prefers-reduced-motion:no-preference){#toeflApp .opt.sel .b{transition:background .15s}}
 </style>
 </head>
 <body>
+<nav class="apptabs" aria-label="Pilih latihan"><button id="appSkd" class="on">SKD CPNS</button><button id="appToefl">TOEFL ITP</button></nav>
+<div id="skdApp">
+
 
 <section id="home">
   <header class="top">
@@ -658,6 +760,242 @@ function tab(t){const s=t==='trik';$('pSim').classList.toggle('hide',s);$('pTrik
 $('tSim').onclick=()=>tab('sim');$('tTrik').onclick=()=>tab('trik');
 if(location.hash==='#trik')tab('trik');
 renderModes();renderHist();
+}
+</script>
+
+</div>
+<div id="toeflApp" hidden>
+
+<header class="top"><div class="in"><div><h1>Latihan TOEFL ITP</h1><p id="tfSub">Soal diacak tiap sesi · pembahasan Bahasa Indonesia · Listening pakai suara browser</p></div><button class="ghost" id="tfHome" style="border-color:var(--yi);color:var(--yi)">Menu utama</button></div></header>
+<main class="wrap" id="tfApp"></main>
+<script>
+{
+// ===== BANK SOAL (buatan sendiri, gaya ITP) =====
+const TAG={sv:'Subjek–kata kerja',cl:'Klausa & kata sambung',inv:'Inversi',wf:'Bentuk kata',pas:'Pasif & reduced clause',pre:'Preposisi & idiom',comp:'Perbandingan',ten:'Tense & subjunctive',art:'Artikel & kata bilangan',par:'Paralelisme'};
+const S=[
+["______ the national family planning program, many districts have reduced their stunting rates.",["Because of","Because","Due to the fact","Since of"],"Setelahnya cuma frasa benda, jadi pakai 'because of'. 'Because' butuh subjek + kata kerja.","cl"],
+["The nurse ______ at the clinic since 2015 has just been promoted.",["who has worked","has worked","working has","who working"],"Kata kerja utamanya sudah ada ('has just been promoted'), jadi yang kosong anak kalimat: 'who has worked'.","cl"],
+["Not only ______ the program, but they also trained local volunteers.",["did they fund","they funded","they did fund","funded they"],"'Not only' di awal kalimat → inversi: auxiliary + subjek.","inv"],
+["The health campaign was so ______ that the village requested it again.",["successful","success","successfully","succeed"],"Setelah 'was so' butuh adjective.","wf"],
+["______ in 1970, the agency has expanded its services to every province.",["Established","It was established","Establishing","To establish"],"Reduced clause pasif: agensinya 'didirikan' → V3.","pas"],
+["Rarely ______ such a large turnout at a village health fair.",["have we seen","we have seen","we saw","seen we have"],"'Rarely' di awal → inversi.","inv"],
+["The Komodo dragon, ______ lizard in the world, lives on only a few islands.",["the largest","is the largest","which largest","largest"],"Appositive (keterangan tambahan) cukup frasa benda: 'the largest lizard'.","cl"],
+["Mangrove forests protect coastlines ______ reducing the force of waves.",["by","for","with","at"],"'by + -ing' = dengan cara.","pre"],
+["Researchers found that the new vaccine was ______ than the old one.",["more effective","effectiver","most effective","more effectively"],"Perbandingan dua hal + 'than' → 'more + adjective'.","comp"],
+["______ volcanoes in Indonesia are still active.",["Many of the","Much of the","A great deal","Every"],"'Volcanoes' countable plural → 'many'.","art"],
+["The report must be submitted ______ the end of the month.",["by","until","since","during"],"Batas waktu (deadline) pakai 'by'.","pre"],
+["Coffee plants grow best in regions ______ rainfall is evenly distributed.",["where","which","that","when"],"Menjelaskan tempat + kalimat lengkap setelahnya → 'where'.","cl"],
+["Had the farmers known about the drought, they ______ different crops.",["would have planted","would plant","will plant","had planted"],"Conditional tipe 3 (inversi 'Had...') → would have + V3.","ten"],
+["The more you practice listening, ______ your score will be.",["the higher","higher","the highest","more high"],"Pola 'The more..., the + comparative...'.","comp"],
+["It was not until the 19th century ______ rubber became an important export.",["that","when","which","so"],"Pola tetap: 'It was not until ... that ...'.","cl"],
+["Bats are the only mammals ______ truly fly.",["that can","can","they can","which they can"],"Butuh anak kalimat dengan subjek 'that' + kata kerja.","cl"],
+["The committee recommended that every applicant ______ an English certificate.",["submit","submits","submitted","to submit"],"Setelah recommend/suggest/insist that → bentuk dasar (subjunctive).","ten"],
+["Mount Bromo, ______ in East Java, is well known for its sunrise views.",["located","which located","is located","locating"],"Reduced clause pasif: 'which is located' → 'located'.","pas"],
+["Coral reefs are home to ______ of all marine species.",["approximately a quarter","a quarter approximately","a approximately quarter","quarter approximately"],"Urutan benar: adverb + a + noun.","wf"],
+["Neither the manager nor the staff members ______ aware of the new policy.",["were","was","is","has been"],"Neither...nor: kata kerja ikut subjek terdekat ('staff members', jamak).","sv"],
+["Bamboo is ______ that it can grow almost a meter in a single day.",["so fast a plant","such fast plant","a so fast plant","so a fast plant"],"'so + adj + a + noun + that' atau 'such a + adj + noun + that'.","comp"],
+["The museum, ______ last year, attracts thousands of visitors.",["renovated","was renovated","renovating","it renovated"],"Museum 'direnovasi' → reduced clause pasif V3.","pas"],
+["Scientists continue to study ______ certain birds migrate thousands of kilometers.",["why","that why","the reason","because"],"Noun clause sebagai objek: 'study why + S + V'.","cl"],
+["______ heavy rain, the ceremony was moved indoors.",["Owing to","Because","Although","Since"],"Setelahnya frasa benda → 'owing to' (= because of).","pre"],
+["The village midwife, together with two volunteers, ______ every household each month.",["visits","visit","are visiting","have visited"],"'together with' tidak mengubah subjek; subjek 'midwife' tunggal.","sv"],
+["Only after the data had been checked ______ the results.",["did the team publish","the team published","the team did publish","published the team"],"'Only after ...' di awal → inversi di klausa utama.","inv"],
+["Batik is ______ traditional technique of decorating cloth with wax and dye.",["a","an","the most","much"],"'traditional' diawali konsonan → 'a'.","art"],
+["Patients expect ______ clearly about their medication.",["to be informed","to inform","informing","inform"],"Pasien 'diberi tahu' → bentuk pasif 'to be informed'.","pas"],
+["The training covers reading, writing, and ______.",["speaking","to speak","speak","spoken"],"Paralel: reading, writing, speaking.","par"],
+["Sea turtles return to ______ they were born to lay their eggs.",["the beach where","the beach which","where the beach","the beach that where"],"Noun + 'where' + kalimat lengkap.","cl"]
+];
+const W=[
+["Each of the [participants] [were given] [a certificate] after [the workshop].",1,"'Each' tunggal → 'was given'.","sv"],
+["The forest ranger, along with his [assistants], [are] responsible [for] [protecting] the area.",1,"'along with' diabaikan; subjek tunggal → 'is'.","sv"],
+["[Despite of] the heavy rain, the [counselors] [continued visiting] [families] in the village.",0,"'Despite' tanpa 'of' (atau 'In spite of').","pre"],
+["The [informations] in the brochure [was] [written] in [simple] language.",0,"'Information' uncountable → tanpa -s.","wf"],
+["Mount Bromo is one of the [most] [famous] [volcano] in [Indonesia].",2,"'one of the ...' + jamak → 'volcanoes'.","art"],
+["She [has lived] in Surabaya [since] [ten years] and [loves] it.",1,"Durasi pakai 'for ten years'; 'since' untuk titik waktu.","pre"],
+["The program aims to [improve] health, [reducing] poverty, and [strengthen] [families].",1,"Paralel: improve, reduce, strengthen.","par"],
+["[Although] the test was difficult, [but] most students [passed] it [easily].",1,"'Although' dan 'but' tidak dipakai bersamaan.","cl"],
+["The [amount] of [people] who [attended] the seminar was [surprisingly] high.",0,"'People' countable → 'number', bukan 'amount'.","art"],
+["Coral reefs are [extreme] [sensitive] to changes in [water] [temperature].",0,"Menerangkan adjective 'sensitive' → adverb 'extremely'.","wf"],
+["The doctor suggested that he [takes] the medicine [twice] a day [after] [meals].",0,"Subjunctive setelah 'suggested that' → 'take'.","ten"],
+["[Many] scientists [believe] that [the climate change] [is accelerating].",2,"'Climate change' umum tanpa 'the'.","art"],
+["The [children] [was] [excited] to see the [elephants].",1,"'Children' jamak → 'were'.","sv"],
+["The new clinic is [more] [larger] [than] the [old one].",1,"'larger' sudah komparatif; 'more' dobel.","comp"],
+["[Bats] use echoes [for find] their [prey] in the [dark].",1,"Tujuan → 'to find'.","pre"],
+["The [team] [has finished] the project [two weeks] [ago].",1,"'ago' → simple past 'finished'.","ten"],
+["[A] honest [answer] is [always] [better].",0,"'honest' bunyi vokal (h mati) → 'An'.","art"],
+["The book [who] I [borrowed] from the library [is] [overdue].",0,"Benda → 'which/that', bukan 'who'.","cl"],
+["[Every] [students] must [bring] [an] ID card.",1,"'Every' + tunggal → 'student'.","art"],
+["Indonesia [has] [more than] seventeen [thousands] [islands].",2,"Angka + 'thousand' tanpa -s.","art"],
+["The workers [were] [tired] [because of] they [had worked] all night.",2,"Diikuti kalimat (they had worked) → 'because'.","cl"],
+["Rice, [corn], and [cassava] are [important] [crop] in Java.",3,"Jamak → 'crops'.","sv"],
+["He [is used to] [work] [late] [at night].",1,"'be used to' + V-ing → 'working'.","wf"],
+["The [results] of the survey [was] announced [yesterday] [morning].",1,"Subjek 'results' jamak → 'were'.","sv"],
+["The volunteers [worked] [quick] to [distribute] the [supplies].",1,"Menerangkan kata kerja → adverb 'quickly'.","wf"],
+["The [most] [important] thing [are] to stay [calm].",2,"Subjek 'thing' tunggal → 'is'.","sv"],
+["The lecture was [so] [interested] that nobody [left] [early].",1,"Kuliahnya yang bikin tertarik → 'interesting'.","wf"],
+["[Neither] the students [or] the teacher [knew] the [answer].",1,"Pasangan 'neither ... nor'.","par"],
+["The population of Jakarta is larger [than] [that] [of] [Surabaya's].",3,"'that of Surabaya' — tanpa 's.","comp"],
+["[After] [finish] the training, the new staff [were assigned] to [different] districts.",1,"Setelah preposisi 'after' → V-ing 'finishing'.","wf"]
+];
+const R=[
+{t:"Mangrove Forests",p:["Mangrove forests grow along tropical and subtropical coastlines where fresh water from rivers meets the salt water of the sea. Few plants can survive in such conditions, yet mangroves have developed remarkable adaptations. Many species filter salt through their roots, while others excrete it through special glands on their leaves. Because the muddy soil contains very little oxygen, some mangroves produce aerial roots that grow upward from the mud and absorb air directly.","These forests provide important services to both people and wildlife. Their dense root systems slow down waves and reduce coastal erosion, which can protect villages during storms. The roots also serve as nurseries for young fish, crabs, and shrimp, many of which are later caught by local fishers. In addition, mangroves store large amounts of carbon in their soil, making them valuable in efforts to limit climate change.","Despite these benefits, mangroves have declined in many regions. Large areas have been cleared for shrimp ponds, farmland, and coastal development. In recent years, however, several countries, including Indonesia, have launched replanting programs. Scientists note that such programs succeed best when local communities are involved in planning and monitoring the new forests."],
+q:[["What is the passage mainly about?",["The adaptations, benefits, and decline of mangrove forests","How shrimp ponds are built","The causes of coastal storms","How scientists measure carbon"],"Paragraf 1 adaptasi, 2 manfaat, 3 penurunan + penanaman ulang."],
+["The word \"excrete\" in paragraph 1 is closest in meaning to",["release","absorb","store","protect"],"Garam dikeluarkan lewat kelenjar daun → release."],
+["Why do some mangroves produce aerial roots?",["To get oxygen from the air","To filter salt","To slow down waves","To attract fish"],"Tanahnya miskin oksigen, akar udara menyerap udara langsung."],
+["Which benefit of mangroves is NOT mentioned?",["Providing timber for houses","Reducing coastal erosion","Serving as nurseries for young fish","Storing carbon"],"Kayu bangunan tidak disebut sama sekali."],
+["What can be inferred about replanting programs?",["They are more likely to succeed when local people take part","They always fail","They exist only in Indonesia","They have ended shrimp farming"],"Kalimat terakhir: berhasil paling baik kalau komunitas lokal terlibat."]]},
+{t:"The Komodo Dragon",p:["The Komodo dragon is the largest living lizard, reaching lengths of up to three meters. It is found naturally only on a handful of Indonesian islands, including Komodo, Rinca, and parts of Flores. Despite its heavy body, the Komodo dragon can run quickly over short distances and is also a capable swimmer.","For many years, scientists believed that the dragon killed its prey mainly through bacteria in its saliva. More recent studies, however, have shown that the animal has venom glands in its lower jaw. The venom prevents blood from clotting and lowers blood pressure, causing the prey to weaken. A dragon often bites a large animal, such as a deer, and then follows it patiently until it collapses.","Komodo dragons are also unusual in their reproduction. Females are able to produce offspring without mating, a process known as parthenogenesis. This ability may help a population survive when a female reaches an island with no males.","Today the species is considered endangered. Rising sea levels threaten its limited habitat, and human activity has reduced the number of deer and other prey. Komodo National Park, established in 1980, protects the dragons and their environment."],
+q:[["Where are Komodo dragons found naturally?",["Only on a few Indonesian islands","Throughout Southeast Asia","On every island in Indonesia","Mainly in zoos"],"'found naturally only on a handful of Indonesian islands'."],
+["What did scientists previously believe about how the dragon kills prey?",["Bacteria in its saliva did most of the work","It used venom","It relied on jaw strength","It relied on speed"],"Paragraf 2 kalimat pertama."],
+["The word \"it\" in \"until it collapses\" refers to",["the prey animal","the dragon","the venom","the jaw"],"Yang roboh adalah hewan yang digigit (deer)."],
+["According to the passage, why might parthenogenesis be useful?",["It lets a population start on an island without males","It makes dragons larger","It prevents disease","It increases speed"],"Kalimat terakhir paragraf 3."],
+["The word \"patiently\" is closest in meaning to",["calmly and without hurry","angrily","quickly","carelessly"],"Mengikuti mangsa pelan-pelan sampai roboh."]]},
+{t:"Batik",p:["Batik is a method of decorating cloth in which wax is applied to parts of the fabric before it is dyed. The waxed areas resist the dye, so when the wax is later removed, a pattern remains. By repeating the process with different colors, artisans can create highly detailed designs.","Although similar techniques are found in other parts of the world, batik reached an exceptional level of artistry on the island of Java. Traditional batik is made with a small copper tool called a canting, which allows the maker to draw fine lines of hot wax. This hand-drawn method, known as batik tulis, can take weeks or even months for a single piece of cloth. In the nineteenth century, a copper stamp called a cap was introduced, making it possible to produce batik much more quickly.","Patterns often carry meaning. Some designs were once reserved for royal families, while others are associated with particular regions or ceremonies. Coastal cities developed brighter colors and motifs influenced by trade with China, India, and Europe.","In 2009, UNESCO recognized Indonesian batik as part of the world's intangible cultural heritage. Since then, wearing batik has become a common way for Indonesians to express national identity."],
+q:[["What is the purpose of the wax in batik making?",["To keep dye from coloring certain areas","To make the cloth stronger","To add shine","To dry the dye faster"],"'The waxed areas resist the dye'."],
+["What is a canting?",["A small tool for drawing lines of wax","A stamp for repeating patterns","A type of dye","A royal pattern"],"Paragraf 2."],
+["Why was the cap most likely introduced?",["To make batik production faster","To make colors brighter","To replace wax","For royal families only"],"'making it possible to produce batik much more quickly'."],
+["How did coastal batik differ from other batik?",["It showed influences from foreign trade","It used no wax","It was only for royals","It was drawn only in black"],"Warna cerah dan motif dari perdagangan dengan China, India, Eropa."],
+["The word \"reserved\" is closest in meaning to",["kept for","sold to","hidden from","copied by"],"Motif tertentu dulu khusus untuk keluarga kerajaan."]]},
+{t:"Sleep and Memory",p:["Sleep was once thought to be a passive state in which the brain simply rested. Researchers now know that the sleeping brain is highly active and plays an important role in learning. During the day, new information is stored temporarily in a region called the hippocampus. While we sleep, this information is replayed and gradually transferred to the cortex, where long-term memories are kept.","Different stages of sleep appear to support different kinds of memory. Deep, slow-wave sleep is linked to remembering facts and events, while rapid eye movement (REM) sleep seems to help with skills and emotional memories. Because both types of sleep occur in cycles throughout the night, cutting sleep short can reduce the benefits of each.","Experiments support these ideas. In one study, students who slept after learning a list of words recalled more of them the next day than students who stayed awake for the same period. Other research suggests that a short nap can also improve memory, although it does not replace a full night of sleep.","These findings have practical implications. Students who stay up all night before an exam may actually remember less than those who study earlier and sleep well."],
+q:[["What is the main idea of the passage?",["Sleep helps the brain process and store memories","The hippocampus is larger than the cortex","Naps are better than night sleep","Students should study at night"],"Seluruh teks membahas peran tidur untuk memori."],
+["Where are long-term memories kept?",["In the cortex","In the hippocampus","In REM sleep","In slow-wave sleep"],"Paragraf 1 kalimat terakhir."],
+["REM sleep is associated with",["skills and emotional memories","facts and events","word lists only","growth of the hippocampus"],"Paragraf 2."],
+["What did the study described in paragraph 3 show?",["Students who slept remembered more words","Staying awake improved memory","Naps replace night sleep","Both groups remembered the same"],"Yang tidur mengingat lebih banyak."],
+["The author would most likely advise students to",["study earlier and sleep well","study all night","avoid naps completely","skip REM sleep"],"Paragraf terakhir."]]}
+];
+const L=[
+[["M","I can't believe how long the line at the registration office was."],["W","You should have gone first thing in the morning like I did."],"What does the woman mean?",["Going early would have been better","She also waited a long time","The office was closed","He should register online"]],
+[["W","Are you taking the TOEFL this Thursday?"],["M","I wish I could, but all the seats are already taken."],"What does the man mean?",["The test is already full","He will take the test on Thursday","He doesn't need the test","He prefers a different test"]],
+[["M","This report is due tomorrow, and I haven't even started."],["W","Then you'd better not watch that football match tonight."],"What does the woman suggest?",["He should focus on the report","He should watch the match first","He should ask for more time","He should start the report tomorrow"]],
+[["W","Did you like the seminar on public health?"],["M","It couldn't have been more interesting."],"What does the man mean?",["The seminar was extremely interesting","The seminar was boring","He missed the seminar","The seminar could be improved"]],
+[["M","Could you lend me your notes from biology class?"],["W","Sorry, Rina borrowed them yesterday."],"What does the woman imply?",["She doesn't have the notes right now","She never takes notes","She will bring the notes tomorrow","She dislikes biology"]],
+[["W","The bus to Malang leaves at seven, right?"],["M","It used to, but now it leaves half an hour earlier."],"When does the bus leave now?",["At six thirty","At seven","At seven thirty","At six"]],
+[["M","I'm thinking of applying for the job at the health office."],["W","Why not? You have exactly the background they're looking for."],"What does the woman mean?",["She encourages him to apply","She doubts his qualifications","She has already applied","The office is not hiring"]],
+[["W","Have you finished painting your apartment?"],["M","Not by a long shot."],"What does the man mean?",["He is far from finished","He finished a long time ago","He hired someone to do it","He doesn't like the color"]],
+[["M","The cafeteria food has gotten so expensive."],["W","Tell me about it. I've started bringing my own lunch."],"What does the woman mean?",["She agrees with the man","She wants more details","She likes the cafeteria","She lost her lunch"]],
+[["W","I left my umbrella in the lecture hall."],["M","The security office keeps lost items until Friday."],"What does the man suggest?",["Checking with the security office","Buying a new umbrella","Waiting in the lecture hall","Asking the lecturer"]],
+[["M","Do you think the meeting will start on time?"],["W","Not if Mister Budi is leading it."],"What does the woman imply?",["Mister Budi is usually late","Mister Budi is always punctual","The meeting has been canceled","She will lead the meeting"]],
+[["W","Shall we take a taxi to the station?"],["M","It's only a ten-minute walk, and the weather is perfect."],"What does the man prefer to do?",["Walk to the station","Take a taxi","Wait for better weather","Take the bus"]],
+[["M","I heard you got a perfect score on the quiz."],["W","I wish! I missed two questions."],"What does the woman mean?",["She did not get a perfect score","She got a perfect score","She did not take the quiz","She will retake the quiz"]],
+[["W","This printer is out of ink again."],["M","I'll pick up a cartridge on my way back from lunch."],"What will the man probably do?",["Buy an ink cartridge","Fix the printer now","Skip lunch","Use another printer"]],
+[["M","Have you seen Andi lately?"],["W","He's been buried in his thesis all month."],"What does the woman say about Andi?",["He has been very busy with his thesis","He has finished his thesis","He has been sick","He has moved away"]],
+[["W","Should I bring anything to the potluck?"],["M","Just yourself. We've got more food than we can eat."],"What does the man mean?",["She doesn't need to bring anything","She should bring a dish","The potluck is canceled","He will bring more food"]]
+];
+const LX=["Idiom 'should have + V3' = harusnya tadi. Dia nyaranin datang pagi.","'I wish I could' + kursi penuh → tesnya sudah penuh.","'You'd better not' = sebaiknya jangan → fokus ke laporan.","'Couldn't have been more ...' = sangat sekali (positif).","Catatannya lagi dipinjam Rina, jadi sekarang nggak ada.","Dulu jam 7, sekarang setengah jam lebih awal → 6.30.","'Why not?' + latar belakang cocok → dukungan.","'Not by a long shot' = masih jauh dari selesai.","'Tell me about it' = setuju banget.","Barang hilang disimpan di kantor keamanan.","Kalau Pak Budi yang pimpin, pasti molor.","Cuma 10 menit jalan + cuaca enak → jalan kaki.","'I wish!' = nggak, sayangnya bukan.","Dia akan beli cartridge pas balik makan siang.","'Buried in' = tenggelam/sibuk berat.","'Just yourself' = nggak usah bawa apa-apa."];
+
+// ===== UTIL =====
+const $=s=>document.querySelector(s), app=$('#tfApp');
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const AB='ABCD';
+let hist=[];try{hist=JSON.parse(localStorage.getItem('toefl-h')||'[]')}catch(e){}
+const saveH=x=>{hist.unshift(x);hist=hist.slice(0,8);try{localStorage.setItem('toefl-h',JSON.stringify(hist))}catch(e){}};
+let T=null,timerId=null,examPlay=true;
+
+// opsi: index 0 di bank = jawaban benar, lalu diacak
+const mk=(stem,opts,ex,tag,sec,extra={})=>{const o=sh(opts.map((t,i)=>({t,c:i===0})));return{stem,o,ans:o.findIndex(x=>x.c),ex,tag,sec,pick:null,...extra}};
+const mkS=n=>sh(S).slice(0,n).map(([q,o,e,t])=>mk(esc(q).replace('______','<u>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</u>'),o,e,t,'S'));
+const mkW=n=>sh(W).slice(0,n).map(([s,a,e,t])=>{let k=0;const parts=[];const stem=esc(s).replace(/\[(.+?)\]/g,(m,x)=>{parts.push(x);return`<u>${x}</u><sub>${AB[k++]}</sub>`});return{stem,o:parts.map((t,i)=>({t:`(${AB[i]}) ${t}`})),ans:a,ex:e,tag:t,sec:'W',pick:null}});
+const mkR=n=>sh(R).slice(0,n).flatMap(P=>P.q.map(([q,o,e])=>mk(esc(q),o,e,'read','R',{pass:P})));
+const mkL=n=>sh(L.map((x,i)=>[...x,LX[i]])).slice(0,n).map(([a,b,q,o,e])=>mk(esc(q),o,e,'listen','L',{dlg:[a,b],qs:q}));
+
+const MODES=[
+{id:'s',name:'Structure',d:'15 soal melengkapi kalimat',build:()=>mkS(15),sec:15*37.5},
+{id:'w',name:'Written Expression',d:'25 soal cari bagian yang salah',build:()=>mkW(25),sec:25*37.5},
+{id:'r',name:'Reading',d:'2 bacaan akademik, 10 soal',build:()=>mkR(2),sec:10*66},
+{id:'l',name:'Listening',d:'12 percakapan pendek (Part A)',build:()=>mkL(12),sec:0},
+{id:'f',name:'Simulasi mini',d:'Listening 8 · Structure 8 · WE 12 · Reading 10',build:()=>[...mkL(8),...mkS(8),...mkW(12),...mkR(2)],sec:(20*37.5)+(10*66)},
+{id:'g',name:'Pola grammar',d:'Ringkasan 10 pola yang paling sering keluar',build:null}
+];
+
+// ===== VIEWS =====
+function home(){
+  stop();
+  $('#tfSub').textContent=`Bank soal: ${S.length} Structure · ${W.length} Written Expression · ${R.length} bacaan · ${L.length} Listening — diacak tiap sesi`;
+  app.innerHTML=`<div class="modes">${MODES.map(m=>`<button class="mode" data-m="${m.id}"><b>${m.name}</b><span>${m.d}</span><i>${m.sec?`⏱ ${Math.round(m.sec/60)} menit`:(m.id==='l'?'Audio diputar browser':'Baca santai')}</i></button>`).join('')}</div>
+  <div class="hist">${hist.length?`Riwayat terakhir:<ul>${hist.map(h=>`<li>${esc(h.m)} · ${h.c}/${h.n} benar · ${esc(h.d)}</li>`).join('')}</ul>`:'Belum ada riwayat. Mulai dari Structure atau Simulasi mini.'}</div>
+  <p class="note" style="margin-top:20px">Soal latihan ini buatan sendiri dengan gaya TOEFL ITP, bukan soal resmi ETS. Estimasi skor hanya perkiraan kasar.</p>`;
+  app.querySelectorAll('.mode').forEach(b=>b.onclick=()=>start(b.dataset.m));
+}
+function start(id){
+  const m=MODES.find(x=>x.id===id);
+  if(!m.build)return cheat();
+  T={m,qs:m.build(),i:0,left:m.sec,end:false,played:{}};
+  if(m.sec){timerId=setInterval(()=>{T.left--;const el=$('#tfTm');if(el){el.textContent=fmt(T.left);el.classList.toggle('low',T.left<60)}if(T.left<=0)finish()},1000)}
+  render();
+}
+const fmt=s=>s>0?`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`:'0:00';
+function stop(){clearInterval(timerId);try{speechSynthesis.cancel()}catch(e){}}
+const SECN={S:'Structure',W:'Written Expression',R:'Reading',L:'Listening'};
+function render(){
+  const q=T.qs[T.i],n=T.qs.length;
+  const pass=q.pass?`<div class="passage"><h3 style="font-size:17px;margin-bottom:8px">${esc(q.pass.t)}</h3>${q.pass.p.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`:'';
+  const play=q.dlg?`<div class="play"><button class="pri" id="tfPl">▶ Putar percakapan</button><label class="note"><input type="checkbox" id="tfEx" ${examPlay?'checked':''}> Mode ujian (1x putar)</label><button class="ghost" id="tfTr">Lihat transkrip</button></div><div id="tfTx" class="note" hidden>${q.dlg.map(([s,t])=>`<p><b>${s==='M'?'Man':'Woman'}:</b> ${esc(t)}</p>`).join('')}</div>`:'';
+  app.innerHTML=`<div class="bar"><div><b>${esc(T.m.name)}</b> <span class="note">· ${SECN[q.sec]}</span></div>${T.m.sec?`<div class="timer" id="tfTm">${fmt(T.left)}</div>`:''}<button class="ghost" id="tfFin">Selesai & nilai</button></div>
+  <div class="test"><section class="q"><div class="qn">Soal ${T.i+1} dari ${n}${q.sec==='W'?' · pilih bagian yang SALAH':''}</div>${pass}${play}<div class="stem">${q.stem}</div>
+  <div class="opts">${q.o.map((o,k)=>`<button class="opt ${q.pick===k?'sel':''}" data-k="${k}"><span class="b">${AB[k]}</span><span>${esc(o.t.replace(/^\([A-D]\) /,''))}</span></button>`).join('')}</div>
+  <div class="nav"><button id="tfPv" ${T.i?'':'disabled'}>← Sebelumnya</button><button class="pri" id="tfNx">${T.i<n-1?'Berikutnya →':'Selesai & nilai'}</button></div></section>
+  <aside class="ljk"><h3>Lembar jawaban</h3><div class="rows">${T.qs.map((x,j)=>`<button class="row ${j===T.i?'cur':''}" data-j="${j}"><em>${j+1}</em>${AB.split('').map((c,k)=>`<span class="dot ds ${x.pick===k?'f':''}">${c}</span>`).join('')}<span class="dot" style="display:none"></span></button>`).join('')}</div><p class="note">${T.qs.filter(x=>x.pick!==null).length}/${n} terjawab</p></aside></div>`;
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{q.pick=+b.dataset.k;render()});
+  app.querySelectorAll('.row').forEach(b=>b.onclick=()=>{T.i=+b.dataset.j;render()});
+  $('#tfPv').onclick=()=>{T.i--;render()};
+  $('#tfNx').onclick=()=>{if(T.i<n-1){T.i++;render()}else finish()};
+  $('#tfFin').onclick=finish;
+  if(q.dlg){
+    $('#tfEx').onchange=e=>examPlay=e.target.checked;
+    $('#tfTr').onclick=()=>{$('#tfTx').hidden=!$('#tfTx').hidden};
+    const pl=$('#tfPl');if(examPlay&&T.played[T.i]){pl.disabled=true;pl.textContent='Sudah diputar'}
+    pl.onclick=()=>speak(q,pl);
+  }
+  // tampilkan bubble di HP: kolom ringkas
+  if(innerWidth<=800)app.querySelectorAll('.row').forEach((r,j)=>{const d=r.lastElementChild;d.style.display='grid';d.className='dot'+(T.qs[j].pick!==null?' f':'');d.textContent=T.qs[j].pick!==null?AB[T.qs[j].pick]:''});
+}
+function speak(q,btn){
+  let S2;try{S2=window.speechSynthesis}catch(e){}
+  if(!S2){btn.textContent='Suara tidak tersedia, buka transkrip';return}
+  S2.cancel();T.played[T.i]=true;
+  const vs=S2.getVoices().filter(v=>/^en/i.test(v.lang));
+  const vM=vs.find(v=>/male|david|daniel|alex|fred|guy/i.test(v.name)&&!/female/i.test(v.name))||vs[0];
+  const vW=vs.find(v=>/female|samantha|zira|karen|susan|victoria|aria/i.test(v.name))||vs[1]||vs[0];
+  const lines=[...q.dlg.map(([s,t])=>({t,v:s==='M'?vM:vW,p:s==='M'?0.85:1.2})),{t:q.qs,v:vs[2]||vM,p:1}];
+  lines.forEach((l,i)=>{const u=new SpeechSynthesisUtterance(l.t);if(l.v)u.voice=l.v;u.lang='en-US';u.pitch=l.p;u.rate=0.95;if(i===lines.length-1)u.onend=()=>{if(examPlay){btn.disabled=true;btn.textContent='Sudah diputar'}};S2.speak(u)});
+  btn.textContent='Memutar…';
+}
+function finish(){
+  stop();T.end=true;
+  const qs=T.qs,n=qs.length,c=qs.filter(q=>q.pick===q.ans).length;
+  const by={};qs.forEach(q=>{const k=q.sec;by[k]=by[k]||{c:0,n:0};by[k].n++;if(q.pick===q.ans)by[k].c++});
+  const sc=k=>{const b=by[k];return b?Math.round((k==='R'?31:31)+(k==='R'?36:37)*b.c/b.n):null};
+  const lS=sc('L'),sS=(by.S||by.W)?Math.round(31+37*((by.S?.c||0)+(by.W?.c||0))/((by.S?.n||0)+(by.W?.n||0))):null,rS=sc('R');
+  const parts=[lS,sS,rS].filter(x=>x!==null),total=parts.length===3?Math.round((lS+sS+rS)*10/3):null;
+  const tags={};qs.filter(q=>TAG[q.tag]).forEach(q=>{tags[q.tag]=tags[q.tag]||{c:0,n:0};tags[q.tag].n++;if(q.pick===q.ans)tags[q.tag].c++});
+  saveH({m:T.m.name,c,n,d:new Date().toLocaleDateString('id-ID',{day:'numeric',month:'short'})});
+  app.innerHTML=`<div class="res"><section><div class="note">${esc(T.m.name)} · hasil</div><div class="big">${c}<span style="font-size:.45em">/${n}</span></div><p>${Math.round(c/n*100)}% benar${total?` · <b>estimasi skor ITP ≈ ${total}</b>`:''}</p>
+  <div class="meter">${[['L','Listening',lS],['S','Structure & WE',sS],['R','Reading',rS]].filter(x=>x[2]!==null).map(([k,nm,v])=>`<div class="m">${nm}: skor bagian ≈ <b>${v}</b><div><i style="width:${(v-31)/37*100}%"></i></div></div>`).join('')}
+  ${Object.keys(tags).length?`<h3 style="font-size:17px;margin-top:14px">Per pola grammar</h3>`+Object.entries(tags).sort((a,b)=>a[1].c/a[1].n-b[1].c/b[1].n).map(([k,v])=>`<div class="m">${TAG[k]}: ${v.c}/${v.n}<div><i style="width:${v.c/v.n*100}%"></i></div></div>`).join(''):''}</div>
+  <p class="note">Estimasi skor dihitung kasar dari persentase benar (skala bagian ±31–68, total ±310–677). Bukan konversi resmi ETS.</p>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px"><button class="pri" id="tfAgain">Ulangi dengan soal baru</button><button id="tfBack">Menu utama</button></div></section>
+  <section><h2 style="font-size:24px;margin-bottom:12px">Pembahasan</h2><div class="rev">${qs.map((q,j)=>{const ok=q.pick===q.ans;return`<div class="rv ${ok?'ok':'no'}"><div class="qn">${j+1} · ${SECN[q.sec]}${TAG[q.tag]?' · '+TAG[q.tag]:''} · <span class="${ok?'ok-t':'no-t'}">${ok?'Benar':q.pick===null?'Kosong':'Salah'}</span></div><p>${q.pass?`<i>${esc(q.pass.t)}:</i> `:''}${q.dlg?q.dlg.map(([s,t])=>`<b>${s}:</b> ${esc(t)} `).join(''):''}${q.stem}</p><p>Jawaban: <b>${AB[q.ans]}. ${esc(q.o[q.ans].t.replace(/^\([A-D]\) /,''))}</b>${!ok&&q.pick!==null?` · kamu: ${AB[q.pick]}`:''}</p><p class="ex">${esc(q.ex)}</p></div>`}).join('')}</div></section></div>`;
+  $('#tfAgain').onclick=()=>start(T.m.id);$('#tfBack').onclick=home;scrollTo(0,0);
+}
+function cheat(){
+  stop();
+  const G=[["Subjek–kata kerja","Cari subjek aslinya. Abaikan 'along with, together with, as well as, of the ...'.","Each/every/one of + tunggal. Neither...nor / either...or: ikut subjek terdekat."],["Klausa","Satu klausa = satu subjek + satu kata kerja utama. Kalau sudah ada kata kerja utama, yang kosong biasanya anak kalimat (who/which/that) atau frasa.","because + kalimat, because of + benda. Although tidak dipasangkan dengan but."],["Inversi","Not only, rarely, seldom, never, hardly, only after/when di awal kalimat → auxiliary dulu, baru subjek.","Rarely have we seen... · Only after X did they..."],["Bentuk kata","Benda ← adjective menerangkan benda. Kata kerja/adjective ← adverb (-ly).","so + adjective; -ing = yang bikin, -ed = yang ngerasa (interesting vs interested)."],["Pasif & reduced clause","Subjeknya 'dikenai' → V3. 'which is located' bisa jadi 'located'.","Established in 1970, the agency..."],["Preposisi & idiom","by + deadline, for + durasi, since + titik waktu.","despite (tanpa of), in spite of, owing to/due to + benda."],["Perbandingan","Jangan dobel: more larger ❌. 'The more..., the + -er...'.","that of + benda saat membandingkan bagian yang sama."],["Tense & subjunctive","ago → past simple. suggest/recommend/insist that + bentuk dasar.","Had they known, they would have + V3."],["Artikel & bilangan","a/an tergantung BUNYI (an honest). many + countable, much/amount + uncountable, number + countable.","seventeen thousand (tanpa -s). information uncountable."],["Paralelisme","Daftar harus sejenis: reading, writing, speaking.","both...and, neither...nor, not only...but also."]];
+  app.innerHTML=`<h2 style="font-size:30px;margin-bottom:6px">10 pola yang paling sering keluar</h2><p class="note" style="margin:0 0 18px">Hafalin pola, bukan aturan panjang. Tiap soal Structure biasanya cuma ngetes satu pola.</p><div class="cheat">${G.map(([h,a,b])=>`<div><h3>${h}</h3><p>${esc(a)}</p><p class="note">${esc(b)}</p></div>`).join('')}</div><div style="margin-top:20px"><button class="pri" id="tfGo">Latihan Structure sekarang</button></div>`;
+  $('#tfGo').onclick=()=>start('s');
+}
+$('#tfHome').onclick=home;
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
+home();
+}
+</script>
+
+</div>
+<script>
+{
+const s=document.getElementById('skdApp'),t=document.getElementById('toeflApp'),bs=document.getElementById('appSkd'),bt=document.getElementById('appToefl');
+function sw(x){const tf=x==='toefl';s.hidden=tf;t.hidden=!tf;bs.classList.toggle('on',!tf);bt.classList.toggle('on',tf);if(!tf){try{speechSynthesis.cancel()}catch(e){}}try{history.replaceState(null,'',tf?'#toefl':location.pathname+location.search)}catch(e){}scrollTo(0,0)}
+bs.onclick=()=>sw('skd');bt.onclick=()=>sw('toefl');
+if(location.hash==='#toefl')sw('toefl');
 }
 </script>
 </body>
