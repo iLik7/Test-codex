@@ -8,3 +8,8 @@ Satu halaman, dua tab:
 Soal disusun sendiri mengikuti kisi-kisi SKD dan gaya TOEFL ITP, bukan soal resmi BKN/ETS.
 
 Live: https://ilik7.github.io/Test-codex/ (buka tab TOEFL langsung: `#toefl`)
+
+
+### Update Des 2026
+- Mode baru **Gaya CAT BKN**: 110 soal, 100 menit, komposisi TWK 35 · TIU 30 · TKP 45 (seperti Simulasi CAT BKN). Mode **Format resmi 2026** (30/35/45) tetap tersedia.
+- Bank soal ditambah (TWK, TIU analogi/logika/hitung-soal cerita, TKP) dengan soal adaptasi pola Simulasi CAT BKN. Soal ditulis ulang, bukan salinan.
