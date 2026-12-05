@@ -245,8 +245,7 @@ body{margin:0;overflow-x:clip;background:light-dark(#f4f6fa,#0e1116)}
         <li>Tandai “Ragu-ragu” buat soal yang mau dicek ulang.</li>
       </ul>
     </div>
-    <h2>Riwayat tes</h2>
-    <div id="hist" class="card"></div>
+    
     <p class="note">Soal disusun sendiri mengikuti kisi-kisi resmi SKD (KepmenPANRB 321/2024), bukan bocoran soal asli BKN. Bank soal: <span id="bankInfo"></span>.</p>
   </div>
   <div class="wrap hide" id="pTrik">
@@ -726,7 +725,7 @@ let Q=[],A=[],F=[],cur=0,endAt=0,tick=null;
 $('bankInfo').textContent=`${TWK.length} TWK, ${SIN.length+ANT.length+ANA.length+LOG.length+HITB.length} TIU verbal/logika + numerik & figural acak tanpa batas, ${TKP.length} TKP`;
 function renderModes(){$('modes').innerHTML=MODES.map(m=>`<button class="mode ${m===mode?'on':''}" data-m="${m.id}"><b>${m.n}</b><span>${m.d}</span></button>`).join('')}
 $('modes').onclick=e=>{const b=e.target.closest('.mode');if(!b)return;mode=MODES.find(m=>m.id===b.dataset.m);renderModes()};
-function renderHist(){const h=LS.get('skd_hist',[]);if(!h.length){$('hist').innerHTML='<span class="note">Belum ada riwayat. Hasil tes tersimpan di browser ini.</span>';return}
+function renderHist(){if(!$('hist'))return;const h=LS.get('skd_hist',[]);if(!h.length){$('hist').innerHTML='<span class="note">Belum ada riwayat. Hasil tes tersimpan di browser ini.</span>';return}
  $('hist').innerHTML=`<div class="scroll"><table><tr><th>Tanggal</th><th>Mode</th><th>TWK</th><th>TIU</th><th>TKP</th><th>Total</th><th>Status</th></tr>${h.slice(-8).reverse().map(r=>`<tr><td>${r.d}</td><td>${r.m}</td><td>${r.twk??'–'}</td><td>${r.tiu??'–'}</td><td>${r.tkp??'–'}</td><td><b>${r.tot}</b></td><td>${r.ok?'Lolos':'Gugur'}</td></tr>`).join('')}</table></div>`}
 function show(id){['home','exam','result'].forEach(s=>$(s).classList.toggle('hide',s!==id));window.scrollTo(0,0)}
 function start(){MAX={TWK:(mode.tw||30)*5,TIU:(mode.ti||35)*5,TKP:(mode.tk||45)*5};Q=build(mode);A=Q.map(()=>null);F=Q.map(()=>false);cur=0;endAt=Date.now()+mode.min*60000;
@@ -929,7 +928,7 @@ function home(){
   stop();
   $('#tfSub').textContent=`Bank soal: ${S.length} Structure · ${W.length} Written Expression · ${R.length} bacaan · ${L.length} Listening A · ${LB.length+LC.length} percakapan/ceramah B–C — soal yang sudah keluar tidak diulang sampai bank habis`;
   app.innerHTML=`<div class="modes">${MODES.map(m=>`<button class="mode" data-m="${m.id}"><b>${m.name}</b><span>${m.d}</span><i>${m.sec?`⏱ ${Math.round(m.sec/60)} menit`:(m.id==='l'?'Audio diputar browser':'Baca santai')}</i></button>`).join('')}</div>
-  <div class="hist">${hist.length?`Riwayat terakhir:<ul>${hist.map(h=>`<li>${esc(h.m)} · ${h.c}/${h.n} benar · ${esc(h.d)}</li>`).join('')}</ul>`:'Belum ada riwayat. Mulai dari Structure atau Simulasi mini.'}</div>
+  
   <p class="note" style="margin-top:20px">Soal latihan ini buatan sendiri dengan gaya TOEFL ITP, bukan soal resmi ETS. Estimasi skor hanya perkiraan kasar.</p>`;
   app.querySelectorAll('.mode').forEach(b=>b.onclick=()=>start(b.dataset.m));
 }
