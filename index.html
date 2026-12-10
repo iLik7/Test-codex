@@ -940,12 +940,12 @@ function start(id){
   render();
 }
 const fmt=s=>s>0?`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`:'0:00';
-function stop(){clearInterval(timerId);try{speechSynthesis.cancel()}catch(e){}}
+function stop(){clearInterval(timerId);if(T)T.sp=(T.sp||0)+1;try{speechSynthesis.cancel()}catch(e){}}
 const SECN={S:'Structure',W:'Written Expression',R:'Reading',L:'Listening'};
 function render(){
   const q=T.qs[T.i],n=T.qs.length;
   const pass=q.pass?`<div class="passage"><h3 style="font-size:17px;margin-bottom:8px">${esc(q.pass.t)}</h3>${q.pass.p.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`:'';
-  const play=q.dlg?`<div class="play"><button class="pri" id="tfPl">▶ Putar percakapan</button><label class="note"><input type="checkbox" id="tfEx" ${examPlay?'checked':''}> Mode ujian (1x putar)</label><button class="ghost" id="tfTr">Lihat transkrip</button></div><div id="tfTx" class="note" hidden>${q.dlg.map(([s,t])=>`<p><b>${s==='M'?'Man':'Woman'}:</b> ${esc(t)}</p>`).join('')}</div>`:'';
+  const play=q.dlg?`<div class="play"><button class="pri" id="tfPl">▶ Putar percakapan</button><label class="note"><input type="checkbox" id="tfEx" ${examPlay?'checked':''}> Mode ujian (1x putar)</label><button class="ghost" id="tfTr">Lihat transkrip</button></div>${voUI()}<div id="tfTx" class="note" hidden>${q.dlg.map(([s,t])=>`<p><b>${s==='M'?'Man':'Woman'}:</b> ${esc(t)}</p>`).join('')}</div>`:'';
   app.innerHTML=`<div class="bar"><div><b>${esc(T.m.name)}</b> <span class="note">· ${SECN[q.sec]}</span></div>${T.m.sec?`<div class="timer" id="tfTm">${fmt(T.left)}</div>`:''}<button class="ghost" id="tfFin">Selesai & nilai</button></div>
   <div class="test"><section class="q"><div class="qn">Soal ${T.i+1} dari ${n}${q.sec==='W'?' · pilih bagian yang SALAH':''}</div>${pass}${play}<div class="stem">${q.stem}</div>
   <div class="opts">${q.o.map((o,k)=>`<button class="opt ${q.pick===k?'sel':''}" data-k="${k}"><span class="b">${AB[k]}</span><span>${esc(o.t.replace(/^\([A-D]\) /,''))}</span></button>`).join('')}</div>
@@ -961,20 +961,38 @@ function render(){
     $('#tfTr').onclick=()=>{$('#tfTx').hidden=!$('#tfTx').hidden};
     const pl=$('#tfPl');if(examPlay&&T.played[T.i]){pl.disabled=true;pl.textContent='Sudah diputar'}
     pl.onclick=()=>speak(q,pl);
+    app.querySelectorAll('#tfVo select,#tfVo input').forEach(el=>el.onchange=()=>{try{localStorage.setItem(el.dataset.k,el.value)}catch(e){}});
   }
   // tampilkan bubble di HP: kolom ringkas
   if(innerWidth<=800)app.querySelectorAll('.row').forEach((r,j)=>{const d=r.lastElementChild;d.style.display='grid';d.className='dot'+(T.qs[j].pick!==null?' f':'');d.textContent=T.qs[j].pick!==null?AB[T.qs[j].pick]:''});
 }
+const VBAD=/espeak|compact|albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph|kathy|princess|grandma|grandpa|eddy|flo\b|reed|rocko|sandy|shelley/i;
+const VMALE=/\b(male|david|daniel|alex|guy|davis|mark|george|james|ryan|christopher|eric|roger|steffan|brian|thomas|oliver|arthur|aaron|evan|tom|rishi|gordon|lee|matthew|liam|william|andrew)\b/i;
+const VFEM=/\b(female|samantha|zira|karen|susan|victoria|aria|jenny|libby|sonia|hazel|ava|allison|emma|michelle|ana|moira|tessa|fiona|catherine|nicole|serena|joanna|kendra|kimberly|salli|amy|stella|natasha|clara|sara|nova|jane)\b/i;
+const vscore=v=>{let n=0;if(/natural|neural|online/i.test(v.name))n+=50;if(/premium|enhanced/i.test(v.name+v.voiceURI))n+=35;if(/google/i.test(v.name))n+=25;if(/en[-_]US/i.test(v.lang))n+=10;else if(/en[-_](GB|AU)/i.test(v.lang))n+=6;if(v.localService===false)n+=3;if(VBAD.test(v.name))n-=100;return n};
+function pickVoices(){let all=[];try{all=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)).sort((x,y)=>vscore(y)-vscore(x))}catch(e){}
+  return{all,m:all.find(v=>VMALE.test(v.name)&&!VFEM.test(v.name))||null,w:all.find(v=>VFEM.test(v.name))||null}}
+const lsg=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}};
+function voUI(){const P=pickVoices();if(!P.all.length)return'';const sel=(k,cur)=>`<select data-k="${k}" aria-label="Suara"><option value="">Otomatis</option>${P.all.map(v=>`<option value="${esc(v.name)}" ${v.name===lsg(k,'')?'selected':''}>${esc(v.name)} (${v.lang})</option>`).join('')}</select>`;
+  return`<details class="note" id="tfVo" style="margin-top:8px"><summary style="cursor:pointer">Atur suara (kalau masih terdengar kaku)</summary><div style="display:grid;gap:8px;margin-top:8px"><label>Suara pria ${sel('tf_vm')}</label><label>Suara wanita ${sel('tf_vw')}</label><label>Kecepatan <input type="range" min="0.75" max="1.1" step="0.05" value="${lsg('tf_rate','0.92')}" data-k="tf_rate"></label><span>Suara terbaik biasanya yang bertanda “Natural”, “Neural”, atau “Online” (Edge/Windows), “Premium/Enhanced” (iPhone/Mac: Pengaturan → Aksesibilitas → Konten Lisan → Suara), atau “Google US English” (Chrome/Android).</span></div></details>`}
 function speak(q,btn){
   let S2;try{S2=window.speechSynthesis}catch(e){}
   if(!S2){btn.textContent='Suara tidak tersedia, buka transkrip';return}
-  S2.cancel();T.played[T.i]=true;
-  const vs=S2.getVoices().filter(v=>/^en/i.test(v.lang));
-  const vM=vs.find(v=>/male|david|daniel|alex|fred|guy/i.test(v.name)&&!/female/i.test(v.name))||vs[0];
-  const vW=vs.find(v=>/female|samantha|zira|karen|susan|victoria|aria/i.test(v.name))||vs[1]||vs[0];
-  const lines=[...q.dlg.map(([s,t])=>({t,v:s==='M'?vM:vW,p:s==='M'?0.85:1.2})),{t:q.qs,v:vs[2]||vM,p:1}];
-  lines.forEach((l,i)=>{const u=new SpeechSynthesisUtterance(l.t);if(l.v)u.voice=l.v;u.lang='en-US';u.pitch=l.p;u.rate=0.95;if(i===lines.length-1)u.onend=()=>{if(examPlay){btn.disabled=true;btn.textContent='Sudah diputar'}};S2.speak(u)});
-  btn.textContent='Memutar…';
+  S2.cancel();T.played[T.i]=true;const id=T.sp=(T.sp||0)+1;
+  const P=pickVoices(),byName=k=>P.all.find(v=>v.name===lsg(k,'')),
+    vM=byName('tf_vm')||P.m||P.all[0],vW=byName('tf_vw')||P.w||P.all.find(v=>v!==vM)||P.all[0],
+    vN=P.all.find(v=>v!==vM&&v!==vW)||vW,same=vM===vW,rate=+lsg('tf_rate','0.92')||0.92;
+  /* pecah per kalimat supaya jeda terdengar natural dan tidak terpotong di Chrome */
+  const sentences=t=>{const out=[];t.split(/(?<=[.!?])\s+/).forEach(x=>{if(out.length&&/\b(Mr|Mrs|Ms|Dr|Prof|St)\.$/.test(out[out.length-1]))out[out.length-1]+=' '+x;else out.push(x)});return out};
+  const queue=[];
+  q.dlg.forEach(([sp,t],li)=>{const man=sp==='M',v=man?vM:vW,pitch=same?(man?0.85:1.15):1;const ss=sentences(t);ss.forEach((x,i)=>queue.push({t:x,v,p:pitch,gap:i<ss.length-1?220:650}))});
+  queue.push({t:q.qs,v:vN,p:same?1:1,gap:0,lead:500});
+  const done=()=>{if(examPlay){btn.disabled=true;btn.textContent='Sudah diputar'}else btn.textContent='▶ Putar lagi'};
+  const run=i=>{if(id!==T.sp||T.end)return;if(i>=queue.length){done();return}
+    const it=queue[i],u=new SpeechSynthesisUtterance(it.t);if(it.v)u.voice=it.v;u.lang=(it.v&&it.v.lang)||'en-US';u.pitch=it.p;u.rate=rate;
+    const next=()=>setTimeout(()=>run(i+1),it.gap);u.onend=next;u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')next()};
+    setTimeout(()=>{if(id===T.sp)S2.speak(u)},it.lead||60)};
+  run(0);btn.textContent='Memutar…';
 }
 function finish(){
   stop();T.end=true;
