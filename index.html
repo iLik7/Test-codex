@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Latihan CPNS: SKD + TOEFL</title>
+<title>Latihan CPNS: SKD, SKB, Psikotes + TOEFL</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -217,7 +217,7 @@ body{margin:0;overflow-x:clip;background:light-dark(#f4f6fa,#0e1116)}
 </style>
 </head>
 <body>
-<nav class="apptabs" aria-label="Pilih latihan"><button id="appSkd" class="on">SKD CPNS</button><button id="appToefl">TOEFL ITP</button></nav>
+<nav class="apptabs" aria-label="Pilih latihan"><button id="appSkd" class="on">SKD CPNS</button><button id="appToefl">TOEFL ITP</button><button id="appSkb">SKB &amp; Psikotes</button></nav>
 <div id="skdApp">
 
 
@@ -1006,12 +1006,18 @@ home();
 </script>
 
 </div>
+<div id="skbApp" hidden></div>
+<script src="skb-bank.js"></script>
+<script src="skb-app.js"></script>
 <script>
 {
-const s=document.getElementById('skdApp'),t=document.getElementById('toeflApp'),bs=document.getElementById('appSkd'),bt=document.getElementById('appToefl');
-function sw(x){const tf=x==='toefl';s.hidden=tf;t.hidden=!tf;bs.classList.toggle('on',!tf);bt.classList.toggle('on',tf);if(!tf){try{speechSynthesis.cancel()}catch(e){}}try{history.replaceState(null,'',tf?'#toefl':location.pathname+location.search)}catch(e){}scrollTo(0,0)}
-bs.onclick=()=>sw('skd');bt.onclick=()=>sw('toefl');
-if(location.hash==='#toefl')sw('toefl');
+const A={skd:[document.getElementById('skdApp'),document.getElementById('appSkd')],toefl:[document.getElementById('toeflApp'),document.getElementById('appToefl')],skb:[document.getElementById('skbApp'),document.getElementById('appSkb')]};
+function sw(x){Object.entries(A).forEach(([k,[el,b]])=>{el.hidden=k!==x;b.classList.toggle('on',k===x)});
+ try{speechSynthesis.cancel()}catch(e){}
+ if(x!=='skb'&&window.skbStop)window.skbStop();
+ try{history.replaceState(null,'',x==='skd'?location.pathname+location.search:'#'+x)}catch(e){}scrollTo(0,0)}
+A.skd[1].onclick=()=>sw('skd');A.toefl[1].onclick=()=>sw('toefl');A.skb[1].onclick=()=>sw('skb');
+if(location.hash==='#toefl')sw('toefl');if(location.hash==='#skb')sw('skb');
 }
 </script>
 </body>
